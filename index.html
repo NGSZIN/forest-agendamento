@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agendamento | Forest Barbearia</title>
+<meta name="claude:search" content="Página de agendamento online de uma barbearia, em verde-escuro e dourado. O cliente escolhe o serviço, o dia e o horário livre e confirma com nome e WhatsApp. O barbeiro tem uma área para ver os agendamentos do dia, cancelar e bloquear horários. Parecido com um app de reservas de salão.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--noite:#0B1510;--floresta:#13261B;--linha:#2E4A38;--ouro:#C9A24D;--ouro2:#E3C27A;--creme:#F2EEE3;--cinza:#B9C2BB;--erro:#F09A8A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--noite);color:var(--creme);font-family:Inter,system-ui,sans-serif;line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;padding:24px 18px 64px}
+header{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0 22px;text-align:center}
+.logo{width:96px;height:96px;border-radius:50%;background:var(--floresta);border:2px solid var(--ouro);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.logo b{font-family:Cinzel,serif;font-size:19px;color:var(--ouro2);letter-spacing:1px}
+h1{font-family:Cinzel,serif;font-size:26px;margin:8px 0 0}
+.sub{color:var(--cinza);font-size:14px;margin:0}
+.demo{background:#3a2f12;color:var(--ouro2);border:1px solid var(--ouro);border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:18px}
+section{margin-top:26px}
+h2{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--ouro2);margin:0 0 12px;font-weight:600}
+.servicos{display:grid;gap:10px}
+.card{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:64px;padding:14px 16px;background:var(--floresta);border:1.5px solid var(--linha);border-radius:12px;color:var(--creme);font:inherit;text-align:left;cursor:pointer}
+.card small{display:block;color:var(--cinza);font-size:13px}
+.card .preco{font-family:Cinzel,serif;color:var(--ouro2);font-weight:700;white-space:nowrap}
+.card[aria-pressed="true"],.chip[aria-pressed="true"],.hora[aria-pressed="true"]{border-color:var(--ouro);background:#22381f;box-shadow:inset 0 0 0 1px var(--ouro)}
+.dias{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:0 0 auto;width:64px;min-height:72px;background:var(--floresta);border:1.5px solid var(--linha);border-radius:12px;color:var(--creme);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.chip span{font-size:12px;color:var(--cinza);text-transform:uppercase}
+.chip b{font-size:20px}
+.horas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.hora{min-height:44px;background:var(--floresta);border:1.5px solid var(--linha);border-radius:10px;color:var(--creme);font:inherit;font-weight:600;cursor:pointer}
+.hora:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.vazio{color:var(--cinza);font-size:14px}
+label{display:block;font-size:14px;margin:12px 0 6px;color:var(--cinza)}
+input{width:100%;min-height:48px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--linha);background:var(--floresta);color:var(--creme);font:inherit;font-size:16px}
+input:focus,button:focus-visible{outline:2px solid var(--ouro2);outline-offset:2px}
+.btn{width:100%;min-height:52px;margin-top:20px;border:0;border-radius:12px;background:var(--ouro);color:var(--noite);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sec{background:transparent;color:var(--creme);border:1.5px solid var(--linha)}
+.resumo{background:var(--floresta);border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin-top:20px;font-size:15px}
+.resumo b{color:var(--ouro2)}
+.msg{margin-top:12px;font-size:14px;color:var(--erro);min-height:20px}
+.ok{text-align:center;padding-top:20px}
+.ok .check{width:72px;height:72px;border-radius:50%;border:2px solid var(--ouro);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+footer{margin-top:40px;text-align:center;font-size:13px;color:var(--cinza)}
+footer a{color:var(--cinza)}
+.lista{display:grid;gap:8px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--floresta);border:1px solid var(--linha);border-radius:10px;padding:12px 14px}
+.item small{display:block;color:var(--cinza)}
+.item a{color:var(--ouro2)}
+.mini{min-height:44px;padding:0 14px;border-radius:8px;border:1.5px solid var(--linha);background:transparent;color:var(--creme);font:inherit;font-size:14px;cursor:pointer}
+.bloq{border-style:dashed;opacity:.8}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true"><b>FOREST</b>
+      <svg width="40" height="12" viewBox="0 0 100 30"><path d="M50 10 C40 0 20 0 8 14 C4 18 0 16 0 12 C2 24 18 28 30 20 C38 15 44 12 50 16 C56 12 62 15 70 20 C82 28 98 24 100 12 C100 16 96 18 92 14 C80 0 60 0 50 10Z" fill="#C9A24D"/></svg>
+    </div>
+    <h1 id="titulo">Agende seu horário</h1>
+    <p class="sub" id="local"></p>
+  </header>
+
+  <div class="demo" id="avisoDemo" hidden>Modo demonstração: os agendamentos ficam salvos só neste navegador. Para funcionar de verdade, preencha <b>firebase</b> no CONFIG (veja o guia).</div>
+
+  <!-- CLIENTE -->
+  <main id="telaCliente">
+    <div id="fluxo">
+      <section>
+        <h2>1 · Serviço</h2>
+        <div class="servicos" id="servicos"></div>
+      </section>
+      <section>
+        <h2>2 · Dia</h2>
+        <div class="dias" id="dias"></div>
+      </section>
+      <section>
+        <h2>3 · Horário</h2>
+        <div class="horas" id="horas"></div>
+        <p class="vazio" id="horasVazio"></p>
+      </section>
+      <section>
+        <h2>4 · Seus dados</h2>
+        <label for="nome">Nome</label>
+        <input id="nome" autocomplete="name" maxlength="60" placeholder="Como podemos te chamar?">
+        <label for="whats">WhatsApp</label>
+        <input id="whats" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="(65) 99999-9999">
+        <div class="resumo" id="resumo" hidden></div>
+        <button class="btn" id="confirmar" disabled>Confirmar agendamento</button>
+        <p class="msg" id="msg" role="alert"></p>
+      </section>
+    </div>
+    <div class="ok" id="sucesso" hidden>
+      <div class="check" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#E3C27A" stroke-width="2.2" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></div>
+      <h2>Horário confirmado</h2>
+      <div class="resumo" id="resumoOk"></div>
+      <a class="btn" id="avisarWhats" style="display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" rel="noopener">Enviar confirmação no WhatsApp</a>
+      <button class="btn sec" id="novo">Fazer outro agendamento</button>
+    </div>
+  </main>
+
+  <!-- BARBEIRO -->
+  <main id="telaAdmin" hidden>
+    <div id="login">
+      <h2>Área do barbeiro</h2>
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="username">
+      <label for="senha">Senha</label>
+      <input id="senha" type="password" autocomplete="current-password">
+      <button class="btn" id="entrar">Entrar</button>
+      <p class="msg" id="msgLogin" role="alert"></p>
+    </div>
+    <div id="painel" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2 style="margin:0">Agenda</h2>
+        <button class="mini" id="sair">Sair</button>
+      </div>
+      <section><div class="dias" id="diasAdmin"></div></section>
+      <section>
+        <h2>Agendamentos</h2>
+        <div class="lista" id="listaAg"></div>
+      </section>
+      <section>
+        <h2>Bloquear horários</h2>
+        <p class="vazio" style="margin-top:0">Toque num horário livre para bloquear (folga, compromisso). Toque de novo para liberar.</p>
+        <div class="horas" id="horasAdmin"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer><span id="rodape"></span> · <a href="#admin" id="linkAdmin">Área do barbeiro</a></footer>
+</div>
+
+<script type="module">
+/* ============ CONFIGURAÇÃO — edite aqui ============ */
+const CONFIG = {
+  nome: 'Forest Barbearia',
+  endereco: 'Dom Aquino, Cuiabá',
+  whatsapp: '',              // WhatsApp da barbearia só com números, ex.: '5565999999999'
+  abre: '08:00',
+  fecha: '19:00',
+  intervalo: 30,             // minutos entre horários
+  diasAbertos: [2,3,4,5,6],  // 0=dom 1=seg 2=ter ... 6=sáb
+  diasAFrente: 14,           // quantos dias o cliente pode escolher
+  servicos: [
+    { id:'corte',       nome:'Corte',         desc:'Máquina, tesoura ou degradê', min:30, preco:'' },
+    { id:'barba',       nome:'Barba',         desc:'Toalha quente e navalha',     min:30, preco:'' },
+    { id:'corte-barba', nome:'Corte + barba', desc:'O combo completo',            min:60, preco:'' },
+    { id:'bigode',      nome:'Bigode',        desc:'Desenho e acabamento',        min:30, preco:'' },
+    { id:'sobrancelha', nome:'Sobrancelha',   desc:'Limpeza na navalha',          min:30, preco:'' },
+    { id:'hidratacao',  nome:'Hidratação',    desc:'Cabelo e barba',              min:30, preco:'' }
+  ],
+  // Cole aqui o objeto firebaseConfig do seu projeto (veja o guia). Deixe null para o modo demonstração.
+  firebase: {
+    apiKey: "AIzaSyB2pSAMEVK-HuPYht-ElRTPv81nTaKguo8",
+    authDomain: "forest-barber.firebaseapp.com",
+    projectId: "forest-barber",
+    storageBucket: "forest-barber.firebasestorage.app",
+    messagingSenderId: "274887993408",
+    appId: "1:274887993408:web:49e27fc4ba86a857e097a5"
+  }
+};
+/* =================================================== */
+
+const $ = (id) => document.getElementById(id);
+const SEM = ['dom','seg','ter','qua','qui','sex','sáb'];
+const pad = (n) => String(n).padStart(2,'0');
+const toMin = (h) => { const [a,b] = h.split(':').map(Number); return a*60+b; };
+const toHora = (m) => pad(Math.floor(m/60)) + ':' + pad(m%60);
+const slotId = (h) => h.replace(':','');
+const isoDia = (d) => d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+const fmtDia = (iso) => { const [y,m,d] = iso.split('-').map(Number); const dt = new Date(y,m-1,d); return SEM[dt.getDay()] + ', ' + pad(d) + '/' + pad(m); };
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Camada de dados ---------- */
+let api;
+if (CONFIG.firebase) {
+  const V = '10.12.2';
+  const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+  const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+  const au = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+  const app = initializeApp(CONFIG.firebase);
+  const db = fs.getFirestore(app);
+  const auth = au.getAuth(app);
+  api = {
+    demo: false,
+    async ocupados(data) {
+      const q = fs.query(fs.collection(db,'ocupados'), fs.where('data','==',data));
+      const snap = await fs.getDocs(q);
+      const out = {}; snap.forEach(d => { out[d.id.split('_')[1]] = d.data().ag; }); return out;
+    },
+    async agendar(ag) {
+      const ref = fs.doc(fs.collection(db,'agendamentos'));
+      const b = fs.writeBatch(db);
+      b.set(ref, { ...ag, criadoEm: fs.serverTimestamp() });
+      ag.slots.forEach(s => b.set(fs.doc(db,'ocupados', ag.data+'_'+s), { ag: ref.id, data: ag.data }));
+      await b.commit();
+    },
+    async lista(data) {
+      const q = fs.query(fs.collection(db,'agendamentos'), fs.where('data','==',data));
+      const snap = await fs.getDocs(q);
+      return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    },
+    async cancelar(ag) {
+      const b = fs.writeBatch(db);
+      b.delete(fs.doc(db,'agendamentos',ag.id));
+      ag.slots.forEach(s => b.delete(fs.doc(db,'ocupados', ag.data+'_'+s)));
+      await b.commit();
+    },
+    async bloquear(data, s) { await fs.setDoc(fs.doc(db,'ocupados',data+'_'+s), { ag:'bloqueio', data }); },
+    async liberar(data, s) { await fs.deleteDoc(fs.doc(db,'ocupados',data+'_'+s)); },
+    async entrar(e, p) { await au.signInWithEmailAndPassword(auth, e, p); },
+    async sair() { await au.signOut(auth); },
+    observar(cb) { au.onAuthStateChanged(auth, u => cb(!!u)); }
+  };
+} else {
+  const ler = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
+  const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const mem = { ocup: ler('forest_ocup'), ags: ler('forest_ags'), logado: false };
+  const salvar = () => { gravar('forest_ocup', mem.ocup); gravar('forest_ags', mem.ags); };
+  let ouvinte = () => {};
+  api = {
+    demo: true,
+    async ocupados(data) { const o = {}; for (const k in mem.ocup) if (k.startsWith(data+'_')) o[k.split('_')[1]] = mem.ocup[k]; return o; },
+    async agendar(ag) {
+      if (ag.slots.some(s => mem.ocup[ag.data+'_'+s])) throw new Error('ocupado');
+      const id = 'd' + Date.now();
+      mem.ags[id] = ag; ag.slots.forEach(s => mem.ocup[ag.data+'_'+s] = id); salvar();
+    },
+    async lista(data) { return Object.entries(mem.ags).filter(([,a]) => a.data === data).map(([id,a]) => ({ id, ...a })); },
+    async cancelar(ag) { delete mem.ags[ag.id]; ag.slots.forEach(s => delete mem.ocup[ag.data+'_'+s]); salvar(); },
+    async bloquear(data, s) { mem.ocup[data+'_'+s] = 'bloqueio'; salvar(); },
+    async liberar(data, s) { delete mem.ocup[data+'_'+s]; salvar(); },
+    async entrar() { mem.logado = true; ouvinte(true); },
+    async sair() { mem.logado = false; ouvinte(false); },
+    observar(cb) { ouvinte = cb; cb(mem.logado); }
+  };
+}
+
+/* ---------- Agenda ---------- */
+function proximosDias() {
+  const out = []; const d = new Date(); d.setHours(0,0,0,0);
+  for (let i = 0; out.length < CONFIG.diasAFrente && i < 60; i++) {
+    const x = new Date(d); x.setDate(d.getDate()+i);
+    if (CONFIG.diasAbertos.includes(x.getDay())) out.push(x);
+  }
+  return out;
+}
+function todosSlots() {
+  const out = [];
+  for (let m = toMin(CONFIG.abre); m < toMin(CONFIG.fecha); m += CONFIG.intervalo) out.push(toHora(m));
+  return out;
+}
+function slotsDoServico(inicio, min) {
+  const n = Math.ceil(min / CONFIG.intervalo); const out = [];
+  for (let i = 0; i < n; i++) out.push(slotId(toHora(toMin(inicio) + i*CONFIG.intervalo)));
+  return out;
+}
+function horariosLivres(data, servico, ocup) {
+  const agora = new Date(); const hoje = isoDia(agora) === data; const minAgora = agora.getHours()*60 + agora.getMinutes();
+  return todosSlots().map(h => {
+    const fim = toMin(h) + servico.min;
+    const livre = fim <= toMin(CONFIG.fecha) && !(hoje && toMin(h) <= minAgora) && slotsDoServico(h, servico.min).every(s => !ocup[s]);
+    return { h, livre };
+  });
+}
+
+/* ---------- Tela do cliente ---------- */
+const est = { servico: null, data: null, hora: null };
+$('titulo').textContent = 'Agende seu horário';
+$('local').textContent = CONFIG.nome + ' · ' + CONFIG.endereco;
+$('rodape').textContent = CONFIG.nome;
+$('avisoDemo').hidden = !api.demo;
+
+function renderServicos() {
+  $('servicos').innerHTML = CONFIG.servicos.map(s => `
+    <button class="card" data-id="${s.id}" aria-pressed="${est.servico?.id === s.id}">
+      <span><b>${esc(s.nome)}</b><small>${esc(s.desc)} · ${s.min} min</small></span>
+      ${s.preco ? `<span class="preco">${esc(s.preco)}</span>` : ''}
+    </button>`).join('');
+  $('servicos').querySelectorAll('.card').forEach(b => b.onclick = () => {
+    est.servico = CONFIG.servicos.find(s => s.id === b.dataset.id); est.hora = null; renderServicos(); renderHoras();
+  });
+}
+function renderDias(alvo, atual, aoEscolher) {
+  $(alvo).innerHTML = proximosDias().map(d => { const iso = isoDia(d); return `
+    <button class="chip" data-d="${iso}" aria-pressed="${atual === iso}" aria-label="${fmtDia(iso)}">
+      <span>${SEM[d.getDay()]}</span><b>${pad(d.getDate())}</b></button>`; }).join('');
+  $(alvo).querySelectorAll('.chip').forEach(b => b.onclick = () => aoEscolher(b.dataset.d));
+}
+const escolherDia = (d) => { est.data = d; est.hora = null; renderDias('dias', est.data, escolherDia); renderHoras(); };
+
+async function renderHoras() {
+  const box = $('horas'); const vazio = $('horasVazio');
+  if (!est.servico || !est.data) { box.innerHTML = ''; vazio.textContent = 'Escolha o serviço e o dia para ver os horários.'; atualizarResumo(); return; }
+  vazio.textContent = 'Carregando horários...'; box.innerHTML = '';
+  try {
+    const ocup = await api.ocupados(est.data);
+    const hs = horariosLivres(est.data, est.servico, ocup);
+    const livres = hs.filter(x => x.livre).length;
+    vazio.textContent = livres ? '' : 'Nenhum horário livre neste dia. Tente outro.';
+    box.innerHTML = hs.map(x => `<button class="hora" data-h="${x.h}" ${x.livre ? '' : 'disabled'} aria-pressed="${est.hora === x.h}">${x.h}</button>`).join('');
+    box.querySelectorAll('.hora:not([disabled])').forEach(b => b.onclick = () => { est.hora = b.dataset.h; renderHoras(); });
+  } catch (e) { vazio.textContent = 'Não foi possível carregar os horários. Verifique sua internet.'; }
+  atualizarResumo();
+}
+const digitos = (s) => s.replace(/\D/g,'');
+$('whats').addEventListener('input', e => {
+  const d = digitos(e.target.value).slice(0,11);
+  e.target.value = d.length > 6 ? `(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}` : d.length > 2 ? `(${d.slice(0,2)}) ${d.slice(2)}` : d;
+  atualizarResumo();
+});
+$('nome').addEventListener('input', atualizarResumo);
+function atualizarResumo() {
+  const pronto = est.servico && est.data && est.hora;
+  $('resumo').hidden = !pronto;
+  if (pronto) $('resumo').innerHTML = `<b>${esc(est.servico.nome)}</b> · ${fmtDia(est.data)} às <b>${est.hora}</b>`;
+  $('confirmar').disabled = !(pronto && $('nome').value.trim().length >= 2 && digitos($('whats').value).length >= 10);
+}
+$('confirmar').onclick = async () => {
+  const btn = $('confirmar'); btn.disabled = true; $('msg').textContent = '';
+  const ag = { nome: $('nome').value.trim().slice(0,60), whats: digitos($('whats').value), servico: est.servico.nome,
+               data: est.data, hora: est.hora, slots: slotsDoServico(est.hora, est.servico.min) };
+  try {
+    await api.agendar(ag);
+    $('fluxo').hidden = true; $('sucesso').hidden = false;
+    $('resumoOk').innerHTML = `<b>${esc(ag.servico)}</b><br>${fmtDia(ag.data)} às <b>${ag.hora}</b><br>${esc(CONFIG.endereco)}`;
+    const texto = `Olá! Agendei ${ag.servico} na ${CONFIG.nome} para ${fmtDia(ag.data)} às ${ag.hora}. Nome: ${ag.nome}`;
+    const link = $('avisarWhats');
+    link.hidden = !CONFIG.whatsapp;
+    link.href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(texto)}`;
+    window.scrollTo(0,0);
+  } catch (e) {
+    $('msg').textContent = 'Esse horário acabou de ser ocupado. Escolha outro, por favor.';
+    est.hora = null; renderHoras();
+  }
+};
+$('novo').onclick = () => { est.hora = null; $('sucesso').hidden = true; $('fluxo').hidden = false; renderHoras(); };
+
+/* ---------- Área do barbeiro ---------- */
+const adm = { data: null };
+function rota() {
+  const admin = location.hash === '#admin';
+  $('telaCliente').hidden = admin; $('telaAdmin').hidden = !admin;
+  $('linkAdmin').textContent = admin ? 'Voltar ao agendamento' : 'Área do barbeiro';
+  $('linkAdmin').href = admin ? '#' : '#admin';
+  $('titulo').textContent = admin ? 'Área do barbeiro' : 'Agende seu horário';
+}
+window.addEventListener('hashchange', rota);
+api.observar(logado => { $('login').hidden = logado; $('painel').hidden = !logado; if (logado) { adm.data = adm.data || isoDia(proximosDias()[0]); renderAdmin(); } });
+$('entrar').onclick = async () => {
+  $('msgLogin').textContent = '';
+  try { await api.entrar($('email').value.trim(), $('senha').value); }
+  catch (e) { $('msgLogin').textContent = 'E-mail ou senha incorretos.'; }
+};
+$('sair').onclick = () => api.sair();
+
+async function renderAdmin() {
+  renderDias('diasAdmin', adm.data, d => { adm.data = d; renderAdmin(); });
+  const lista = $('listaAg'); lista.innerHTML = '<p class="vazio">Carregando...</p>';
+  try {
+    const [ags, ocup] = await Promise.all([api.lista(adm.data), api.ocupados(adm.data)]);
+    ags.sort((a,b) => a.hora.localeCompare(b.hora));
+    lista.innerHTML = ags.length ? ags.map(a => `
+      <div class="item"><div><b>${a.hora}</b> · ${esc(a.servico)}<small>${esc(a.nome)} · <a href="https://wa.me/55${esc(a.whats)}" target="_blank" rel="noopener">${esc(a.whats)}</a></small></div>
+      <button class="mini" data-id="${a.id}">Cancelar</button></div>`).join('') : '<p class="vazio">Nenhum agendamento neste dia.</p>';
+    lista.querySelectorAll('[data-id]').forEach(b => b.onclick = async () => {
+      // 1º toque pede confirmação, 2º toque cancela de verdade
+      if (b.dataset.confirmar !== '1') { b.dataset.confirmar = '1'; b.textContent = 'Confirmar?'; b.style.borderColor = '#F09A8A'; return; }
+      b.disabled = true;
+      await api.cancelar(ags.find(a => a.id === b.dataset.id)); renderAdmin();
+    });
+    $('horasAdmin').innerHTML = todosSlots().map(h => { const v = ocup[slotId(h)];
+      const cls = v === 'bloqueio' ? 'hora bloq' : 'hora';
+      return `<button class="${cls}" data-h="${slotId(h)}" ${v && v !== 'bloqueio' ? 'disabled' : ''} aria-pressed="${v === 'bloqueio'}">${h}${v === 'bloqueio' ? ' ✕' : ''}</button>`; }).join('');
+    $('horasAdmin').querySelectorAll('.hora:not([disabled])').forEach(b => b.onclick = async () => {
+      if (b.getAttribute('aria-pressed') === 'true') await api.liberar(adm.data, b.dataset.h); else await api.bloquear(adm.data, b.dataset.h);
+      renderAdmin();
+    });
+  } catch (e) { lista.innerHTML = '<p class="vazio">Sem permissão ou sem internet.</p>'; }
+}
+
+renderServicos(); renderDias('dias', est.data, escolherDia); renderHoras(); rota();
+</script>
+</body>
+</html>
