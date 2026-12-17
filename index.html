@@ -22,6 +22,8 @@ h1{font-family:Cinzel,serif;font-size:26px;margin:8px 0 0}
 section{margin-top:26px}
 h2{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--ouro2);margin:0 0 12px;font-weight:600}
 .servicos{display:grid;gap:10px}
+.cat{margin:10px 0 0;font-family:Cinzel,serif;font-size:17px;color:var(--creme)}
+.cat:first-child{margin-top:0}
 .card{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:64px;padding:14px 16px;background:var(--floresta);border:1.5px solid var(--linha);border-radius:12px;color:var(--creme);font:inherit;text-align:left;cursor:pointer}
 .card small{display:block;color:var(--cinza);font-size:13px}
 .card .preco{font-family:Cinzel,serif;color:var(--ouro2);font-weight:700;white-space:nowrap}
@@ -147,13 +149,23 @@ const CONFIG = {
   intervalo: 30,             // minutos entre horários
   diasAbertos: [2,3,4,5,6],  // 0=dom 1=seg 2=ter ... 6=sáb
   diasAFrente: 14,           // quantos dias o cliente pode escolher
+  // min = duração em minutos (múltiplos de 30). cat = grupo em que o serviço aparece.
   servicos: [
-    { id:'corte',       nome:'Corte',         desc:'Máquina, tesoura ou degradê', min:30, preco:'' },
-    { id:'barba',       nome:'Barba',         desc:'Toalha quente e navalha',     min:30, preco:'' },
-    { id:'corte-barba', nome:'Corte + barba', desc:'O combo completo',            min:60, preco:'' },
-    { id:'bigode',      nome:'Bigode',        desc:'Desenho e acabamento',        min:30, preco:'' },
-    { id:'sobrancelha', nome:'Sobrancelha',   desc:'Limpeza na navalha',          min:30, preco:'' },
-    { id:'hidratacao',  nome:'Hidratação',    desc:'Cabelo e barba',              min:30, preco:'' }
+    { id:'corte-social',  cat:'Cabelo e barba', nome:'Corte social',          desc:'Corte clássico na tesoura e máquina',       min:30,  preco:'R$ 25' },
+    { id:'corte-degrade', cat:'Cabelo e barba', nome:'Corte degradê',         desc:'Degradê na máquina',                         min:30,  preco:'R$ 30' },
+    { id:'barba',         cat:'Cabelo e barba', nome:'Barba',                 desc:'Barba feita e alinhada',                     min:30,  preco:'R$ 30' },
+    { id:'sobrancelha',   cat:'Cabelo e barba', nome:'Sobrancelha',           desc:'Limpeza e desenho',                          min:30,  preco:'R$ 15' },
+    { id:'pezinho',       cat:'Cabelo e barba', nome:'Pezinho',               desc:'Acabamento do contorno',                     min:30,  preco:'R$ 15' },
+    { id:'selagem',       cat:'Químicas',       nome:'Selagem',               desc:'Reduz o volume e o frizz',                   min:90,  preco:'R$ 80' },
+    { id:'alisamento',    cat:'Químicas',       nome:'Alisamento americano',  desc:'Cabelo liso e alinhado',                     min:60,  preco:'R$ 50' },
+    { id:'luzes',         cat:'Químicas',       nome:'Luzes',                 desc:'Mechas clareadas',                           min:120, preco:'R$ 80' },
+    { id:'reflexo',       cat:'Químicas',       nome:'Reflexo',               desc:'Reflexo no cabelo',                          min:120, preco:'R$ 80' },
+    { id:'platinado',     cat:'Químicas',       nome:'Platinado',             desc:'Cabelo todo platinado',                      min:120, preco:'R$ 80' },
+    { id:'pigmentacao',   cat:'Químicas',       nome:'Pigmentação',           desc:'Pigmentação de barba ou cabelo',             min:30,  preco:'R$ 20' },
+    { id:'combo-cbs',     cat:'Combos',         nome:'Corte + barba + sobrancelha', desc:'O pacote completo',                   min:60,  preco:'R$ 60' },
+    { id:'combo-cs',      cat:'Combos',         nome:'Corte + sobrancelha',   desc:'Corte com sobrancelha',                      min:30,  preco:'R$ 35' },
+    { id:'combo-ca',      cat:'Combos',         nome:'Corte + alisamento',    desc:'Corte com alisamento americano',             min:90,  preco:'R$ 75' },
+    { id:'combo-cq',      cat:'Combos',         nome:'Corte + química de R$ 80', desc:'Corte com selagem, luzes, reflexo ou platinado', min:120, preco:'R$ 100' }
   ],
   // Cole aqui o objeto firebaseConfig do seu projeto (veja o guia). Deixe null para o modo demonstração.
   firebase: {
@@ -277,12 +289,16 @@ $('local').textContent = CONFIG.nome + ' · ' + CONFIG.endereco;
 $('rodape').textContent = CONFIG.nome;
 $('avisoDemo').hidden = !api.demo;
 
+const fmtDur = (m) => m < 60 ? m + ' min' : Math.floor(m/60) + 'h' + (m%60 ? pad(m%60) : '');
 function renderServicos() {
-  $('servicos').innerHTML = CONFIG.servicos.map(s => `
+  const cats = [...new Set(CONFIG.servicos.map(s => s.cat || ''))];
+  $('servicos').innerHTML = cats.map(c => `
+    ${c ? `<p class="cat">${esc(c)}</p>` : ''}
+    ${CONFIG.servicos.filter(s => (s.cat || '') === c).map(s => `
     <button class="card" data-id="${s.id}" aria-pressed="${est.servico?.id === s.id}">
-      <span><b>${esc(s.nome)}</b><small>${esc(s.desc)} · ${s.min} min</small></span>
+      <span><b>${esc(s.nome)}</b><small>${esc(s.desc)} · ${fmtDur(s.min)}</small></span>
       ${s.preco ? `<span class="preco">${esc(s.preco)}</span>` : ''}
-    </button>`).join('');
+    </button>`).join('')}`).join('');
   $('servicos').querySelectorAll('.card').forEach(b => b.onclick = () => {
     est.servico = CONFIG.servicos.find(s => s.id === b.dataset.id); est.hora = null; renderServicos(); renderHoras();
   });
